@@ -41,6 +41,9 @@
     --panel-pad-x: 16px;
     --sheet-handle: 28px;
 
+    /* Whatever scrolls into view stops below the sticky handle */
+    scroll-padding-top: var(--sheet-handle);
+
     inset: auto 0 0;
     width: auto;
     height: 50dvh;

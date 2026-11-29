@@ -4,8 +4,10 @@
   z-index: 1;
   inset: var(--gap) calc(var(--panel-w) + 2 * var(--gap) + 8px) var(--gap) 56px;
   display: grid;
+  /* The tools row spans both columns, so a wide row cannot widen the legend's */
   grid-template:
-    'switch .' auto
+    'switch switch' auto
+    'status status' auto
     '. .' 1fr
     'legend rain' auto / auto 1fr;
   gap: var(--gap);
@@ -19,6 +21,7 @@
   @media (width < 720px), (height < 520px) {
     grid-template:
       'switch' auto
+      'status' auto
       '.' 1fr
       'rain' auto / minmax(0, 1fr);
   }
@@ -33,8 +36,7 @@
 .map-loading {
   position: absolute;
   z-index: 2; /* above the map cards; the panel, later in the DOM, still covers it */
-  /* Just below the map tools row, which can reach the middle of the map */
-  top: 64px;
+  top: var(--gap);
   left: calc((100% - var(--panel-w) - 2 * var(--gap)) / 2);
   translate: -50% 0;
   margin: 0;
@@ -46,6 +48,14 @@
 
   @media (width < 720px) {
     left: 50%;
+  }
+
+  /* With the map tools: in the row under them, which wraps with them */
+  .map-overlay > & {
+    position: static;
+    grid-area: status;
+    justify-self: center;
+    translate: none;
   }
 }
 

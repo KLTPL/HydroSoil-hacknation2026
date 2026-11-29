@@ -32,12 +32,16 @@ export function ReportTabs<T extends string>({ tabs, active, onSelect, actions }
   const tabId = (id: string) => `${base}-tab-${id}`
   const panelId = (id: string) => `${base}-panel-${id}`
 
-  // Switching from deep inside a long tab starts the new one at its top, not mid-way.
+  // Switching from deep inside a long tab starts the new one at its top, not mid-way: with the
+  // bar at the spot where it sticks, so nothing slides under the bar or the phone sheet's handle.
   useEffect(() => {
     const element = root.current
     const scroller = element && scrollParent(element)
-    if (!element || !scroller) return
-    const above = scroller.getBoundingClientRect().top + scroller.clientTop - element.getBoundingClientRect().top
+    const bar = element?.querySelector('.tab-bar')
+    if (!element || !scroller || !bar) return
+    const stuck = parseFloat(getComputedStyle(scroller).paddingTop) + parseFloat(getComputedStyle(bar).top)
+    const above =
+      scroller.getBoundingClientRect().top + scroller.clientTop + stuck - element.getBoundingClientRect().top
     if (above > 0) scroller.scrollTop -= above
   }, [active])
 

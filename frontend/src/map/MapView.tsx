@@ -176,17 +176,19 @@ export function MapView(props: Props) {
   const view3d = parcel !== null && view3dParcel === parcel.id
   // 3D needs the analysed terrain.
   const show3d = view3d && terrain !== null
-  const exaggeration = useTerrain3d(map, show3d ? parcel.id : null, show3d)
+  const exaggeration = useTerrain3d(map, show3d ? parcel : null, show3d)
+  const loading = orthoLoading && (
+    <p className="map-loading glass" role="status">
+      Ładowanie…
+    </p>
+  )
+  const overlay = terrain !== null && parcel !== null
 
   return (
     <div className="map-stage">
       <div ref={container} className="map" aria-label="Mapa działek" role="region" />
-      {orthoLoading && (
-        <p className="map-loading glass" role="status">
-          Ładowanie…
-        </p>
-      )}
-      {terrain && parcel && (
+      {!overlay && loading}
+      {overlay && (
         <div className="map-overlay">
           <div className="map-tools">
             <LayerSwitch value={base} onChange={setBase} hasRelief={terrain.relief !== null} />
@@ -196,6 +198,7 @@ export function MapView(props: Props) {
               onChange={(on) => setView3dParcel(on ? parcel.id : null)}
             />
           </div>
+          {loading}
           <Legend terrain={terrain} base={base} />
           {map && terrain.flow.length > 0 && (
             <RainControl

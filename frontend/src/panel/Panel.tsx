@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import * as fmt from '../format'
 import type { Place } from '../geocode'
 import type { Parcel } from '../model'
@@ -9,6 +9,7 @@ import { Examples, type Example } from './Examples'
 import { ParcelSearch } from './ParcelSearch'
 import { Progress } from './Progress'
 import { Report } from './Report'
+import { useSheetDrag } from './useSheetDrag'
 
 interface Props {
   parcel: Parcel | null
@@ -67,23 +68,23 @@ function useSheetHeight() {
 }
 
 export function Panel(props: Props) {
-  // Phone: the sheet can be lowered to uncover the map.
-  const [collapsed, setCollapsed] = useState(false)
   const ref = useSheetHeight()
+  // Phone: the sheet can be lowered to uncover the map.
+  const sheet = useSheetDrag(ref)
   return (
     <main
       ref={ref}
       id="panel"
       tabIndex={-1}
-      className={collapsed ? 'panel collapsed' : 'panel'}
+      className={sheet.open ? 'panel' : 'panel collapsed'}
       aria-label="Analiza działki"
     >
       <button
         type="button"
         className="sheet-grabber"
-        aria-expanded={!collapsed}
-        aria-label={collapsed ? 'Rozwiń panel analizy' : 'Zwiń panel, aby zobaczyć mapę'}
-        onClick={() => setCollapsed(!collapsed)}
+        aria-expanded={sheet.open}
+        aria-label={sheet.open ? 'Zwiń panel, aby zobaczyć mapę' : 'Rozwiń panel analizy'}
+        {...sheet.handle}
       />
       <Brand action={props.headerAction} />
       {props.replacement ?? <Analysis {...props} />}

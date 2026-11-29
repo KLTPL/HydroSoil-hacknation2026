@@ -23,8 +23,9 @@
       'rain' auto / minmax(0, 1fr);
   }
 
+  /* Full width: only the tools row steps aside for the locate button */
   @media (width < 720px) {
-    inset: 10px 10px calc(var(--sheet-h, 50dvh) + 10px) 52px;
+    inset: 10px 10px calc(var(--sheet-h, 50dvh) + 10px);
   }
 }
 
@@ -32,7 +33,8 @@
 .map-loading {
   position: absolute;
   z-index: 2; /* above the map cards; the panel, later in the DOM, still covers it */
-  top: var(--gap);
+  /* Just below the map tools row, which can reach the middle of the map */
+  top: 64px;
   left: calc((100% - var(--panel-w) - 2 * var(--gap)) / 2);
   translate: -50% 0;
   margin: 0;
@@ -41,11 +43,6 @@
   font-size: 0.85rem;
   font-weight: 600;
   pointer-events: none;
-
-  /* Narrow maps: the tools row spans the top, so sit just below it */
-  @media (width < 1000px) {
-    top: 60px;
-  }
 
   @media (width < 720px) {
     left: 50%;
@@ -120,7 +117,9 @@
 
   /* One row on a phone: every line of map counts */
   @media (width < 720px) {
+    flex-wrap: nowrap;
     gap: 6px;
+    margin-inline-start: 42px;
 
     .segmented label > span {
       padding-inline: 10px;
@@ -129,8 +128,12 @@
 
     .view3d button {
       min-height: 40px;
-      padding-inline: 12px;
+      padding-inline: 14px;
       font-size: var(--text-sm);
+    }
+
+    .view3d-note {
+      display: none;
     }
   }
 }
@@ -219,149 +222,6 @@
   gap: 12px;
 }
 
-/* "Puść ulewę" */
-.rain-control {
-  grid-area: rain;
-  justify-self: end;
-  align-self: end;
-  width: min(100%, 400px);
-  padding: 14px 16px;
-
-  header {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    align-items: center;
-  }
-
-  h2 {
-    font-size: 1rem;
-  }
-
-  /* Phones (and landscape phones): the map strip is short. Two rows of constant height, play
-     and variant, then runoff against what stays; the button names the storm. */
-  @media (width < 720px), (height < 520px) {
-    justify-self: stretch;
-    display: grid;
-    grid-template:
-      'play mode' auto
-      'stats stats' auto / minmax(0, 1fr) auto;
-    gap: 8px;
-    width: auto;
-    padding: 10px 12px;
-
-    header {
-      display: contents;
-    }
-
-    h2 {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    .segmented {
-      grid-area: mode;
-      align-self: center;
-    }
-
-    .rain-actions {
-      grid-area: play;
-
-      button {
-        min-height: 40px;
-        padding-inline: 12px;
-        font-size: var(--text-sm);
-      }
-    }
-
-    .rain-stats {
-      grid-area: stats;
-      grid-template-columns: 1fr 1fr;
-      margin: 0;
-
-      dt {
-        font-size: 0.68rem;
-      }
-
-      dd {
-        font-size: 0.9rem;
-        white-space: nowrap;
-      }
-    }
-
-    .rain-fallen,
-    .rain-clear,
-    .rain-caption,
-    .fine {
-      display: none;
-    }
-  }
-}
-
-.rain-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 12px 0 8px;
-
-  div {
-    display: grid;
-    align-content: start;
-    gap: 2px;
-  }
-
-  dt {
-    font-size: 0.72rem;
-    color: var(--muted);
-  }
-
-  dd {
-    margin: 0;
-    font-size: 1.05rem;
-    font-weight: 750;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .runoff {
-    color: var(--moderate);
-  }
-
-  .kept dd {
-    color: var(--water-deep);
-
-    @media (prefers-color-scheme: dark) {
-      color: var(--water);
-    }
-  }
-
-  .lost dd {
-    color: var(--muted);
-  }
-}
-
-.rain-caption {
-  margin: 0 0 10px;
-  font-size: 0.84rem;
-}
-
-.rain-actions {
-  display: flex;
-  gap: 8px;
-
-  .primary {
-    flex: 1;
-  }
-}
-
-.rain-control .fine {
-  margin: 8px 0 0;
-}
-
 .flow-canvas {
   position: absolute;
   inset: 0;
@@ -421,6 +281,20 @@
     padding: 7px 14px;
     font-weight: 600;
     border-radius: 999px;
+
+    .view3d-short {
+      display: none;
+    }
+
+    @media (width < 720px) {
+      .view3d-long {
+        display: none;
+      }
+
+      .view3d-short {
+        display: inline;
+      }
+    }
     background: var(--glass);
     backdrop-filter: var(--glass-blur);
 

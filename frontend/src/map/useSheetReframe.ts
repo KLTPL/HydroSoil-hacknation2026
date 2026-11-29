@@ -4,6 +4,9 @@ import type { Parcel } from '../model'
 import { frameClear } from './framing'
 import { bounds, isPhone, viewPadding } from './geometry'
 
+/** The sheet animates or follows a finger: reframe once it has rested this long. */
+const SETTLE_MS = 150
+
 /** Phones: lowering or raising the bottom sheet reframes the parcel in the map it leaves. */
 export function useSheetReframe(map: MapLibreMap | null, parcel: Parcel | null, hasTerrain: boolean) {
   const latest = useRef({ parcel, hasTerrain })
@@ -15,25 +18,24 @@ export function useSheetReframe(map: MapLibreMap | null, parcel: Parcel | null, 
     const panel = document.querySelector('.panel')
     if (!map || !panel) return
     let height = panel.getBoundingClientRect().height
-    let frame = 0
+    let timer = 0
     const observer = new ResizeObserver(([entry]) => {
       const next = entry.borderBoxSize[0].blockSize
       if (next === height) return
       height = next
-      const { parcel: target, hasTerrain: framed } = latest.current
-      if (!isPhone() || !target) return
-      // Next frame: the map cards have moved with the sheet by then.
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        const { parcel: target, hasTerrain: framed } = latest.current
+        if (!isPhone() || !target || panel.hasAttribute('data-dragging')) return
         const box = bounds(target.geometry)
         if (framed) frameClear(map, box, 17)
         else map.fitBounds(box, { padding: viewPadding(), maxZoom: 17 })
-      })
+      }, SETTLE_MS)
     })
     observer.observe(panel)
     return () => {
       observer.disconnect()
-      cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
     }
   }, [map])
 }

@@ -36,14 +36,25 @@
   box-shadow: var(--shadow);
 
   @media (width < 720px) {
-    --panel-pad-top: 8px;
+    /* The sticky handle supplies the top space */
+    --panel-pad-top: 0px;
     --panel-pad-x: 16px;
+    --sheet-handle: 28px;
 
     inset: auto 0 0;
     width: auto;
     height: 50dvh;
     padding: var(--panel-pad-top) var(--panel-pad-x) 28px;
     border-radius: 22px 22px 0 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: height 0.35s var(--ease-out);
+    }
+
+    /* The finger moves it */
+    &[data-dragging] {
+      transition: none;
+    }
   }
 }
 
@@ -53,40 +64,52 @@
 
 .panel.collapsed {
   @media (width < 720px) {
-    height: auto;
-    max-height: 50dvh;
+    height: var(--sheet-closed, auto);
     overflow: hidden;
 
-    > :not(.sheet-grabber, .brand) {
-      display: none;
+    /* Hidden once the sheet is down, so the content stays in place while it slides */
+    &:not([data-dragging]) > :not(.sheet-grabber, .brand) {
+      visibility: hidden;
+      transition: visibility 0s 0.35s;
     }
   }
 }
 
-/* Tap target for collapsing the phone sheet; the visible bar is the ::before. */
+/* Drag handle of the phone sheet, stuck to its top; the visible bar is the ::before. */
 .sheet-grabber {
   display: none;
 
   @media (width < 720px) {
+    position: sticky;
+    z-index: 2;
+    inset-block-start: 0;
     display: grid;
     place-items: center;
     flex: none;
-    width: 100%;
-    min-height: 24px;
-    margin: -4px 0 0;
+    min-height: var(--sheet-handle);
+    margin: 0 calc(-1 * var(--panel-pad-x)) -8px;
     padding: 0;
-    background: transparent;
+    background: var(--glass);
+    backdrop-filter: var(--glass-blur);
+    border-radius: 0;
+    cursor: grab;
+    touch-action: none;
 
     &::before {
       content: '';
       width: 40px;
       height: 5px;
-      background: var(--hairline);
+      background: color-mix(in oklab, var(--muted) 50%, transparent);
       border-radius: 3px;
     }
 
     &:hover {
-      background: transparent;
+      background: var(--glass);
+    }
+
+    &:active:not(:disabled) {
+      scale: none;
+      cursor: grabbing;
     }
   }
 }

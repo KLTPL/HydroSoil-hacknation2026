@@ -26,6 +26,30 @@ function paintSites(map: MapLibreMap, phase: Phase, mode: Mode, fill: number) {
   map.setPaintProperty('weirs', 'circle-radius', phase !== 'idle' && mode === 'plan' ? 9 : 6)
 }
 
+const ICONS = {
+  play: <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />,
+  stop: <rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" />,
+  replay: (
+    <path
+      d="M5 12a7 7 0 1 0 2.05-4.95M5 4.5v3.5h3.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+}
+
+/** Phones show the play / stop buttons as icons; the label stays for screen readers. */
+function ActionIcon({ kind }: { kind: keyof typeof ICONS }) {
+  return (
+    <svg className="rain-icon" viewBox="0 0 24 24" aria-hidden="true">
+      {ICONS[kind]}
+    </svg>
+  )
+}
+
 interface Props {
   map: MapLibreMap
   terrain: RetentionAnalysis
@@ -106,7 +130,9 @@ export function RainControl({ map, terrain, areaHa, onRainingChange }: Props) {
   return (
     <section className={`glass rain-control phase-${phase}`} aria-labelledby={`${name}-title`}>
       <header>
-        <h2 id={`${name}-title`}>Ulewa {rain} mm na Twojej działce</h2>
+        <h2 id={`${name}-title`}>
+          Ulewa {rain} mm<span className="rain-where"> na Twojej działce</span>
+        </h2>
         <fieldset className="segmented small">
           <legend className="visually-hidden">Wariant</legend>
           {(['today', 'plan'] as const).map((m) => (
@@ -154,11 +180,15 @@ export function RainControl({ map, terrain, areaHa, onRainingChange }: Props) {
       <div className="rain-actions">
         {phase === 'raining' ? (
           <button type="button" onClick={stop}>
-            Zatrzymaj
+            <ActionIcon kind="stop" />
+            <span className="rain-label">Zatrzymaj</span>
           </button>
         ) : (
           <button type="button" className="primary" onClick={play}>
-            {phase === 'done' ? 'Puść jeszcze raz' : `Puść ulewę ${rain} mm`}
+            <ActionIcon kind={phase === 'done' ? 'replay' : 'play'} />
+            <span className="rain-label">
+              {phase === 'done' ? 'Puść jeszcze raz' : `Puść ulewę ${rain} mm`}
+            </span>
           </button>
         )}
         {phase === 'done' && (

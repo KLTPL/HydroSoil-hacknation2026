@@ -3,7 +3,7 @@
   position: sticky;
   z-index: 1;
   /* Sticky offsets count from inside the panel's padding: pull the bar up to its edge */
-  inset-block-start: calc(-1 * var(--panel-pad-top));
+  inset-block-start: calc(var(--sheet-handle, 0px) - var(--panel-pad-top));
   display: flex;
   flex-wrap: wrap;
   gap: 8px;

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 
 export interface Tab<T extends string> {
   id: T
@@ -32,19 +32,30 @@ export function ReportTabs<T extends string>({ tabs, active, onSelect, actions }
   const tabId = (id: string) => `${base}-tab-${id}`
   const panelId = (id: string) => `${base}-panel-${id}`
 
-  // Switching from deep inside a long tab starts the new one at its top, not mid-way: with the
-  // bar at the spot where it sticks, so nothing slides under the bar or the phone sheet's handle.
-  useEffect(() => {
+  // Where the panel stood when a tab was pressed. Firefox scrolls by itself while the tab
+  // switches (scroll anchoring, or bringing the focused tab into view), a bit more each time.
+  const held = useRef<number | null>(null)
+  function hold() {
+    const scroller = root.current && scrollParent(root.current)
+    held.current = scroller ? scroller.scrollTop : null
+  }
+
+  // The new tab keeps the panel where it stood, or, switched from deep inside a long tab,
+  // starts at its top with the bar where it sticks: nothing under the bar or the sheet handle.
+  // Before paint, so a browser's own scrolling never shows.
+  useLayoutEffect(() => {
     const element = root.current
     const scroller = element && scrollParent(element)
     const bar = element?.querySelector('.tab-bar')
+    const start = held.current
+    held.current = null
     if (!element || !scroller || !bar) return
     const stuck = parseFloat(getComputedStyle(scroller).paddingTop) + parseFloat(getComputedStyle(bar).top)
     const below = element.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientTop
-    // One whole-pixel target, not a relative nudge: on fractional-pixel phones a nudge by a
-    // sub-pixel amount rounds differently each time, and switching back and forth would creep.
-    const target = Math.round(scroller.scrollTop + below - stuck)
-    if (scroller.scrollTop - target >= 1) scroller.scrollTop = target
+    // Whole pixels: on fractional-pixel phones sub-pixel scroll values round unpredictably.
+    const top = Math.round(scroller.scrollTop + below - stuck)
+    const next = Math.min(start ?? scroller.scrollTop, top)
+    if (Math.abs(scroller.scrollTop - next) >= 1) scroller.scrollTop = next
   }, [active])
 
   // Arrow keys move between tabs and open them (automatic activation).
@@ -58,6 +69,7 @@ export function ReportTabs<T extends string>({ tabs, active, onSelect, actions }
     }[event.key]
     if (next === undefined) return
     event.preventDefault()
+    hold()
     onSelect(tabs[next].id)
     buttons.current.get(tabs[next].id)?.focus()
   }
@@ -80,6 +92,7 @@ export function ReportTabs<T extends string>({ tabs, active, onSelect, actions }
               aria-selected={tab.id === active}
               aria-controls={panelId(tab.id)}
               tabIndex={tab.id === active ? 0 : -1}
+              onPointerDown={() => tab.id !== active && hold()}
               onClick={() => onSelect(tab.id)}
             >
               {tab.label}

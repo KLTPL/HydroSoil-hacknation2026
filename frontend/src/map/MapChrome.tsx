@@ -55,8 +55,16 @@ export function View3dToggle({
 }) {
   return (
     <div className="view3d">
-      <button type="button" className="glass" aria-pressed={on} onClick={() => onChange(!on)}>
-        {on ? 'Widok z góry' : 'Teren w 3D'}
+      <button
+        type="button"
+        className="glass"
+        aria-pressed={on}
+        aria-label={on ? 'Widok z góry' : 'Teren w 3D'}
+        onClick={() => onChange(!on)}
+      >
+        {/* Phones show the short label: one width in both states keeps the tools on one row */}
+        <span className="view3d-long" aria-hidden="true">{on ? 'Widok z góry' : 'Teren w 3D'}</span>
+        <span className="view3d-short" aria-hidden="true">3D</span>
       </button>
       {on && exaggeration !== null && (
         <span className="glass view3d-note">LIDAR GUGiK, wysokości ×{exaggeration}</span>

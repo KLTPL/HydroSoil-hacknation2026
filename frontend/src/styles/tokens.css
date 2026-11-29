@@ -42,6 +42,11 @@
   --panel-w: clamp(440px, 30vw, 580px);
   --gap: 12px;
 
+  /* Phones in landscape and small tablets: leave the map at least half the width */
+  @media (width < 1000px) {
+    --panel-w: clamp(320px, 45vw, 440px);
+  }
+
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 100%;
   line-height: 1.45;

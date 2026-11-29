@@ -4,8 +4,10 @@
   z-index: 1;
   inset: var(--gap) calc(var(--panel-w) + 2 * var(--gap) + 8px) var(--gap) 56px;
   display: grid;
+  /* The tools row spans both columns, so a wide row cannot widen the legend's */
   grid-template:
-    'switch .' auto
+    'switch switch' auto
+    'status status' auto
     '. .' 1fr
     'legend rain' auto / auto 1fr;
   gap: var(--gap);
@@ -15,19 +17,25 @@
     pointer-events: auto;
   }
 
-  @media (width < 720px) {
-    inset: 10px 10px calc(58dvh + 10px) 52px;
+  /* Phones and landscape phones: no legend, the rain card takes the full width */
+  @media (width < 720px), (height < 520px) {
     grid-template:
       'switch' auto
+      'status' auto
       '.' 1fr
       'rain' auto / minmax(0, 1fr);
+  }
+
+  /* Full width: only the tools row steps aside for the locate button */
+  @media (width < 720px) {
+    inset: 10px 10px calc(var(--sheet-h, 50dvh) + 10px);
   }
 }
 
 /* Centered over the visible map, i.e. left of the panel (above the sheet on phones) */
 .map-loading {
   position: absolute;
-  z-index: 1;
+  z-index: 2; /* above the map cards; the panel, later in the DOM, still covers it */
   top: var(--gap);
   left: calc((100% - var(--panel-w) - 2 * var(--gap)) / 2);
   translate: -50% 0;
@@ -40,6 +48,14 @@
 
   @media (width < 720px) {
     left: 50%;
+  }
+
+  /* With the map tools: in the row under them, which wraps with them */
+  .map-overlay > & {
+    position: static;
+    grid-area: status;
+    justify-self: center;
+    translate: none;
   }
 }
 
@@ -108,6 +124,28 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+
+  /* One row on a phone: every line of map counts */
+  @media (width < 720px) {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-inline-start: 42px;
+
+    .segmented label > span {
+      padding-inline: 10px;
+      font-size: var(--text-sm);
+    }
+
+    .view3d button {
+      min-height: 40px;
+      padding-inline: 14px;
+      font-size: var(--text-sm);
+    }
+
+    .view3d-note {
+      display: none;
+    }
+  }
 }
 
 .layer-switch {
@@ -135,7 +173,7 @@
     align-items: center;
   }
 
-  @media (width < 720px) {
+  @media (width < 720px), (height < 520px) {
     display: none;
   }
 }
@@ -194,102 +232,6 @@
   gap: 12px;
 }
 
-/* "Puść ulewę" */
-.rain-control {
-  grid-area: rain;
-  justify-self: end;
-  align-self: end;
-  width: min(100%, 400px);
-  padding: 14px 16px;
-
-  header {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    align-items: center;
-  }
-
-  h2 {
-    font-size: 1rem;
-  }
-
-  @media (width < 720px) {
-    justify-self: stretch;
-    width: auto;
-    padding: 10px 12px;
-
-    .rain-caption,
-    .fine,
-    &.phase-idle .rain-stats {
-      display: none;
-    }
-
-    header {
-      margin-block-end: 8px;
-    }
-  }
-}
-
-.rain-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 12px 0 8px;
-
-  div {
-    display: grid;
-    align-content: start;
-    gap: 2px;
-  }
-
-  dt {
-    font-size: 0.72rem;
-    color: var(--muted);
-  }
-
-  dd {
-    margin: 0;
-    font-size: 1.05rem;
-    font-weight: 750;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .runoff {
-    color: var(--moderate);
-  }
-
-  .kept dd {
-    color: var(--water-deep);
-
-    @media (prefers-color-scheme: dark) {
-      color: var(--water);
-    }
-  }
-
-  .lost dd {
-    color: var(--muted);
-  }
-}
-
-.rain-caption {
-  margin: 0 0 10px;
-  font-size: 0.84rem;
-}
-
-.rain-actions {
-  display: flex;
-  gap: 8px;
-
-  .primary {
-    flex: 1;
-  }
-}
-
-.rain-control .fine {
-  margin: 8px 0 0;
-}
-
 .flow-canvas {
   position: absolute;
   inset: 0;
@@ -333,6 +275,13 @@
   box-shadow: var(--shadow) !important;
 }
 
+/* Phones zoom and rotate with fingers; the buttons would only crowd the short map strip. */
+@media (width < 720px), (height < 520px) {
+  .maplibregl-ctrl-group:has(> .maplibregl-ctrl-zoom-in) {
+    display: none;
+  }
+}
+
 .view3d {
   display: flex;
   align-items: center;
@@ -342,6 +291,20 @@
     padding: 7px 14px;
     font-weight: 600;
     border-radius: 999px;
+
+    .view3d-short {
+      display: none;
+    }
+
+    @media (width < 720px) {
+      .view3d-long {
+        display: none;
+      }
+
+      .view3d-short {
+        display: inline;
+      }
+    }
     background: var(--glass);
     backdrop-filter: var(--glass-blur);
 

@@ -1,0 +1,171 @@
+/* "Puść ulewę" */
+.rain-control {
+  grid-area: rain;
+  justify-self: end;
+  align-self: end;
+  width: min(100%, 400px);
+  padding: 14px 16px;
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+  }
+
+  h2 {
+    font-size: 1rem;
+  }
+
+  /* Phones (and landscape phones): the map strip is short. Title and variant on top, then the
+     two volumes that matter with a round play button. */
+  @media (width < 720px), (height < 520px) {
+    justify-self: stretch;
+    display: grid;
+    /* The variant spans the button's column too, so the volumes get the rest of the width */
+    grid-template:
+      'title mode mode' auto
+      'stats stats play' auto / minmax(0, 1fr) auto auto;
+    gap: 8px 12px;
+    align-items: center;
+    width: auto;
+    padding: 10px 12px 10px 14px;
+
+    header {
+      display: contents;
+    }
+
+    h2 {
+      grid-area: title;
+      font-size: var(--text-md);
+      white-space: nowrap;
+    }
+
+    .rain-where {
+      display: none;
+    }
+
+    .segmented {
+      grid-area: mode;
+    }
+
+    .rain-stats {
+      grid-area: stats;
+      grid-template-columns: 1fr 1fr;
+      margin: 0;
+
+      dt {
+        font-size: 0.68rem;
+      }
+
+      dd {
+        font-size: 0.95rem;
+        white-space: nowrap;
+      }
+    }
+
+    .rain-actions {
+      grid-area: play;
+      justify-self: end;
+
+      button {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 48px;
+        min-height: 48px;
+        padding: 0;
+        border-radius: 50%;
+      }
+
+      .rain-icon {
+        display: block;
+      }
+
+      .rain-clear {
+        display: none;
+      }
+    }
+
+    .rain-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .rain-fallen,
+    .rain-caption,
+    .fine {
+      display: none;
+    }
+  }
+}
+
+.rain-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0 8px;
+
+  div {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+  }
+
+  dt {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .runoff {
+    color: var(--moderate);
+  }
+
+  .kept dd {
+    color: var(--water-deep);
+
+    @media (prefers-color-scheme: dark) {
+      color: var(--water);
+    }
+  }
+
+  .lost dd {
+    color: var(--muted);
+  }
+}
+
+.rain-caption {
+  margin: 0 0 10px;
+  font-size: 0.84rem;
+}
+
+.rain-actions {
+  display: flex;
+  gap: 8px;
+
+  .rain-icon {
+    display: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  .primary {
+    flex: 1;
+  }
+}
+
+.rain-control .fine {
+  margin: 8px 0 0;
+}

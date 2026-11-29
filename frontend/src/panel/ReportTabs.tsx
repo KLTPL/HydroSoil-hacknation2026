@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 
 export interface Tab<T extends string> {
   id: T
@@ -32,13 +32,19 @@ export function ReportTabs<T extends string>({ tabs, active, onSelect, actions }
   const tabId = (id: string) => `${base}-tab-${id}`
   const panelId = (id: string) => `${base}-panel-${id}`
 
-  // Switching from deep inside a long tab starts the new one at its top, not mid-way.
-  useEffect(() => {
+  // Switching from deep inside a long tab starts the new one at its top, not mid-way: with the
+  // bar at the spot where it sticks, so nothing slides under the bar or the phone sheet's handle.
+  // Before paint, so the old scroll position never shows with the new tab.
+  useLayoutEffect(() => {
     const element = root.current
     const scroller = element && scrollParent(element)
-    if (!element || !scroller) return
-    const above = scroller.getBoundingClientRect().top + scroller.clientTop - element.getBoundingClientRect().top
-    if (above > 0) scroller.scrollTop -= above
+    const bar = element?.querySelector('.tab-bar')
+    if (!element || !scroller || !bar) return
+    const stuck = parseFloat(getComputedStyle(scroller).paddingTop) + parseFloat(getComputedStyle(bar).top)
+    const below = element.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientTop
+    // One whole-pixel target: on fractional-pixel phones sub-pixel scroll values round unpredictably.
+    const top = Math.round(scroller.scrollTop + below - stuck)
+    if (scroller.scrollTop - top >= 1) scroller.scrollTop = top
   }, [active])
 
   // Arrow keys move between tabs and open them (automatic activation).

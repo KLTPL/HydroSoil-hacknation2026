@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import * as fmt from '../format'
 import type { Place } from '../geocode'
 import type { Parcel } from '../model'
@@ -9,6 +9,7 @@ import { Examples, type Example } from './Examples'
 import { ParcelSearch } from './ParcelSearch'
 import { Progress } from './Progress'
 import { Report } from './Report'
+import { useSheetDrag } from './useSheetDrag'
 
 interface Props {
   parcel: Parcel | null
@@ -49,17 +50,41 @@ function Brand({ action }: { action?: ReactNode }) {
   )
 }
 
+/** Publishes the phone sheet's height as --sheet-h, so the map cards sit right above it. */
+function useSheetHeight() {
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const root = document.documentElement
+    const observer = new ResizeObserver(([entry]) =>
+      root.style.setProperty('--sheet-h', `${entry.borderBoxSize[0].blockSize}px`),
+    )
+    observer.observe(ref.current!)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--sheet-h')
+    }
+  }, [])
+  return ref
+}
+
 export function Panel(props: Props) {
+  const ref = useSheetHeight()
   // Phone: the sheet can be lowered to uncover the map.
-  const [collapsed, setCollapsed] = useState(false)
+  const sheet = useSheetDrag(ref)
   return (
-    <main id="panel" tabIndex={-1} className={collapsed ? 'panel collapsed' : 'panel'} aria-label="Analiza działki">
+    <main
+      ref={ref}
+      id="panel"
+      tabIndex={-1}
+      className={sheet.open ? 'panel' : 'panel collapsed'}
+      aria-label="Analiza działki"
+    >
       <button
         type="button"
         className="sheet-grabber"
-        aria-expanded={!collapsed}
-        aria-label={collapsed ? 'Rozwiń panel analizy' : 'Zwiń panel, aby zobaczyć mapę'}
-        onClick={() => setCollapsed(!collapsed)}
+        aria-expanded={sheet.open}
+        aria-label={sheet.open ? 'Zwiń panel, aby zobaczyć mapę' : 'Rozwiń panel analizy'}
+        {...sheet.handle}
       />
       <Brand action={props.headerAction} />
       {props.replacement ?? <Analysis {...props} />}

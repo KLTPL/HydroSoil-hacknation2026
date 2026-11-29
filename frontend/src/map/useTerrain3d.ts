@@ -1,13 +1,15 @@
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import { useEffect, useState } from 'react'
 import { elevationTiles, fetchElevation } from '../api'
+import type { Parcel } from '../model'
+import { tiltedCamera } from './framing'
 
 const DEM_SOURCE = 'lidar-dem'
 const SHADE_SOURCE = 'lidar-dem-shade' // MapLibre advises a separate source for hillshade
 const SHADE_LAYER = 'lidar-shade'
 const PITCH = 62
 const TURN_DEG = 25
-const ZOOM_IN = 0.4 // tilting pushes the parcel away; come a little closer
+const MAX_ZOOM = 18
 const MOVE_MS = 2600
 /** Exaggerate until the terrain spans about this many metres, so flat fields still show. */
 const TARGET_RELIEF_M = 25
@@ -19,11 +21,12 @@ export function exaggerationFor(reliefM: number): number {
 
 /** 3D view of the analysed area from LIDAR: the field rises, the camera tilts and turns.
  * Returns the vertical exaggeration while on, null otherwise. */
-export function useTerrain3d(map: MapLibreMap | null, parcelId: string | null, on: boolean): number | null {
+export function useTerrain3d(map: MapLibreMap | null, parcel: Parcel | null, on: boolean): number | null {
   const [exaggeration, setExaggeration] = useState<number | null>(null)
 
   useEffect(() => {
-    if (!map || !parcelId || !on) return
+    if (!map || !parcel || !on) return
+    const parcelId = parcel.id
     const controller = new AbortController()
     let added = false
     fetchElevation(parcelId, controller.signal).then(({ bounds, relief_m }) => {
@@ -42,12 +45,9 @@ export function useTerrain3d(map: MapLibreMap | null, parcelId: string | null, o
       added = true
       const factor = exaggerationFor(relief_m)
       map.setTerrain({ source: DEM_SOURCE, exaggeration: factor })
-      map.easeTo({
-        pitch: PITCH,
-        bearing: map.getBearing() - TURN_DEG,
-        zoom: map.getZoom() + ZOOM_IN,
-        duration: MOVE_MS,
-      })
+      // The tilted parcel stays whole in the map the cards leave free.
+      const camera = tiltedCamera(map, parcel.geometry, PITCH, map.getBearing() - TURN_DEG, MAX_ZOOM)
+      map.easeTo({ ...camera, duration: MOVE_MS })
       setExaggeration(factor)
     }, (error: unknown) => {
       if (!controller.signal.aborted) throw error
@@ -60,9 +60,9 @@ export function useTerrain3d(map: MapLibreMap | null, parcelId: string | null, o
       map.removeLayer(SHADE_LAYER)
       map.removeSource(DEM_SOURCE)
       map.removeSource(SHADE_SOURCE)
-      map.easeTo({ pitch: 0, bearing: 0, duration: MOVE_MS / 2 })
+      map.easeTo({ ...tiltedCamera(map, parcel.geometry, 0, 0, MAX_ZOOM), duration: MOVE_MS / 2 })
     }
-  }, [map, parcelId, on])
+  }, [map, parcel, on])
 
   return exaggeration
 }

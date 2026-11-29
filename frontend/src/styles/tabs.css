@@ -1,4 +1,10 @@
 /* Report tabs: Ocena / Plan / Dane under a bar that sticks to the top of the panel */
+.tabbed {
+  /* Firefox anchors the scroll to a node in the open tab and glides the panel a little further
+     on every switch; ReportTabs places the new tab itself. */
+  overflow-anchor: none;
+}
+
 .tab-bar {
   position: sticky;
   z-index: 1;

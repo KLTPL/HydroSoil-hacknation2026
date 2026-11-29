@@ -40,7 +40,8 @@ export function useSheetDrag(panel: RefObject<HTMLElement | null>) {
     if (next && !open) requestAnimationFrame(() => el.scrollTo({ top: savedScroll.current }))
     if (!next && open) {
       savedScroll.current = el.scrollTop
-      el.scrollTo({ top: 0, behavior: 'smooth' })
+      // Instant: Firefox drops a smooth scroll once the lowered sheet turns overflow: hidden.
+      el.scrollTo({ top: 0 })
     }
     setOpen(next)
   }

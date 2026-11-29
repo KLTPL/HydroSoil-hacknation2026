@@ -45,14 +45,19 @@ export function contains(geometry: Geometry, lon: number, lat: number): boolean 
   )
 }
 
+export const isPhone = () => window.matchMedia('(width < 720px)').matches
+
 /** The panel floats over the map; keep fitted features in the part of the map left visible. */
 export function viewPadding(extra = 60): Required<PaddingOptions> {
   const panel = document.querySelector('.panel')?.getBoundingClientRect()
-  const mobile = window.matchMedia('(width < 720px)').matches
+  const mobile = isPhone()
+  // Phones leave only a strip of map above the sheet: keep the sides and bottom tight. The top
+  // keeps the full margin, clear of the map tools.
+  const edge = mobile ? Math.min(extra, 20) : extra
   return {
     top: extra,
-    left: extra,
-    right: extra + (!mobile && panel ? window.innerWidth - panel.left : 0),
-    bottom: extra + (mobile && panel ? window.innerHeight - panel.top : 0),
+    left: edge,
+    right: edge + (!mobile && panel ? window.innerWidth - panel.left : 0),
+    bottom: edge + (mobile && panel ? window.innerHeight - panel.top : 0),
   }
 }

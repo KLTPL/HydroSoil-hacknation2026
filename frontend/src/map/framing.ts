@@ -31,11 +31,10 @@ function candidates(map: MapLibreMap, base: Required<PaddingOptions>, extra: num
 
 /** Fits the box into the free part of the map that shows it largest. */
 export function frameClear(map: MapLibreMap, box: LngLatBoundsLike, maxZoom: number, extra = 60) {
-  const base = viewPadding(extra)
-  // On phones the cards stack inside the bottom sheet, which the base padding already clears.
-  const options = window.matchMedia('(width < 720px)').matches
-    ? [base]
-    : candidates(map, base, extra)
+  // On phones the rain card spans the map strip above the sheet, so only framing above it wins.
+  // That strip, like a landscape phone's map, is short: hug the cards closer.
+  const tight = window.matchMedia('(width < 720px), (height < 520px)').matches
+  const options = candidates(map, viewPadding(extra), tight ? 12 : extra)
   const zoomFor = (padding: PaddingOptions) =>
     map.cameraForBounds(box, { padding, maxZoom })?.zoom ?? -Infinity
   const best = options.reduce((a, b) => (zoomFor(b) > zoomFor(a) ? b : a))

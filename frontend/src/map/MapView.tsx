@@ -28,6 +28,7 @@ import { useTerrain3d } from './useTerrain3d'
 import { useMapFocus, type MapFocus } from './useMapFocus'
 import { useOrthoLoading } from './useOrthoLoading'
 import { useParcelHover } from './useParcelHover'
+import { useSheetReframe } from './useSheetReframe'
 import { useTerrainLayers } from './useTerrainLayers'
 
 interface Props {
@@ -165,6 +166,7 @@ export function MapView(props: Props) {
     if (!map || !hasTerrain || !printParcel.current) return
     frameClear(map, bounds(printParcel.current.geometry), 17)
   }, [map, hasTerrain])
+  useSheetReframe(map, parcel, hasTerrain)
 
   useTerrainLayers(map, terrain, selectedSiteId, base, raining, onSelectSite)
   // After the terrain layers: framing the step wins over framing a single selected place.

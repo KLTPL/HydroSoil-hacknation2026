@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import * as fmt from '../format'
 import type { Place } from '../geocode'
 import type { Parcel } from '../model'
@@ -49,11 +49,35 @@ function Brand({ action }: { action?: ReactNode }) {
   )
 }
 
+/** Publishes the phone sheet's height as --sheet-h, so the map cards sit right above it. */
+function useSheetHeight() {
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const root = document.documentElement
+    const observer = new ResizeObserver(([entry]) =>
+      root.style.setProperty('--sheet-h', `${entry.borderBoxSize[0].blockSize}px`),
+    )
+    observer.observe(ref.current!)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--sheet-h')
+    }
+  }, [])
+  return ref
+}
+
 export function Panel(props: Props) {
   // Phone: the sheet can be lowered to uncover the map.
   const [collapsed, setCollapsed] = useState(false)
+  const ref = useSheetHeight()
   return (
-    <main id="panel" tabIndex={-1} className={collapsed ? 'panel collapsed' : 'panel'} aria-label="Analiza działki">
+    <main
+      ref={ref}
+      id="panel"
+      tabIndex={-1}
+      className={collapsed ? 'panel collapsed' : 'panel'}
+      aria-label="Analiza działki"
+    >
       <button
         type="button"
         className="sheet-grabber"

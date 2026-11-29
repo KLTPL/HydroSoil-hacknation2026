@@ -15,12 +15,16 @@
     pointer-events: auto;
   }
 
-  @media (width < 720px) {
-    inset: 10px 10px calc(58dvh + 10px) 52px;
+  /* Phones and landscape phones: no legend, the rain card takes the full width */
+  @media (width < 720px), (height < 520px) {
     grid-template:
       'switch' auto
       '.' 1fr
       'rain' auto / minmax(0, 1fr);
+  }
+
+  @media (width < 720px) {
+    inset: 10px 10px calc(var(--sheet-h, 58dvh) + 10px) 52px;
   }
 }
 
@@ -135,7 +139,7 @@
     align-items: center;
   }
 
-  @media (width < 720px) {
+  @media (width < 720px), (height < 520px) {
     display: none;
   }
 }
@@ -213,19 +217,36 @@
     font-size: 1rem;
   }
 
-  @media (width < 720px) {
+  /* Phones (and landscape phones): a short card of constant height, so the parcel framed above
+     it stays clear */
+  @media (width < 720px), (height < 520px) {
     justify-self: stretch;
     width: auto;
     padding: 10px 12px;
 
+    .rain-where,
     .rain-caption,
-    .fine,
-    &.phase-idle .rain-stats {
+    .fine {
       display: none;
     }
 
-    header {
-      margin-block-end: 8px;
+    .rain-stats {
+      gap: 6px;
+      margin: 8px 0;
+
+      dt {
+        font-size: 0.68rem;
+        line-height: 1.2;
+      }
+
+      dd {
+        font-size: 0.9rem;
+        white-space: nowrap;
+      }
+    }
+
+    .rain-actions button {
+      min-height: 40px;
     }
   }
 }

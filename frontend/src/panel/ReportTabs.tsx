@@ -40,9 +40,11 @@ export function ReportTabs<T extends string>({ tabs, active, onSelect, actions }
     const bar = element?.querySelector('.tab-bar')
     if (!element || !scroller || !bar) return
     const stuck = parseFloat(getComputedStyle(scroller).paddingTop) + parseFloat(getComputedStyle(bar).top)
-    const above =
-      scroller.getBoundingClientRect().top + scroller.clientTop + stuck - element.getBoundingClientRect().top
-    if (above > 0) scroller.scrollTop -= above
+    const below = element.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientTop
+    // One whole-pixel target, not a relative nudge: on fractional-pixel phones a nudge by a
+    // sub-pixel amount rounds differently each time, and switching back and forth would creep.
+    const target = Math.round(scroller.scrollTop + below - stuck)
+    if (scroller.scrollTop - target >= 1) scroller.scrollTop = target
   }, [active])
 
   // Arrow keys move between tabs and open them (automatic activation).

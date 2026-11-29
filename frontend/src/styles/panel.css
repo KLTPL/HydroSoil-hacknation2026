@@ -41,7 +41,7 @@
 
     inset: auto 0 0;
     width: auto;
-    height: 58dvh;
+    height: 50dvh;
     padding: var(--panel-pad-top) var(--panel-pad-x) 28px;
     border-radius: 22px 22px 0 0;
   }
@@ -54,7 +54,7 @@
 .panel.collapsed {
   @media (width < 720px) {
     height: auto;
-    max-height: 58dvh;
+    max-height: 50dvh;
     overflow: hidden;
 
     > :not(.sheet-grabber, .brand) {

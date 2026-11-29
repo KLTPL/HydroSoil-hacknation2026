@@ -112,6 +112,22 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+
+  /* One row on a phone: every line of map counts */
+  @media (width < 720px) {
+    gap: 6px;
+
+    .segmented label > span {
+      padding-inline: 10px;
+      font-size: var(--text-sm);
+    }
+
+    .view3d button {
+      min-height: 40px;
+      padding-inline: 12px;
+      font-size: var(--text-sm);
+    }
+  }
 }
 
 .layer-switch {
@@ -217,26 +233,53 @@
     font-size: 1rem;
   }
 
-  /* Phones (and landscape phones): a short card of constant height, so the parcel framed above
-     it stays clear */
+  /* Phones (and landscape phones): the map strip is short. Two rows of constant height, play
+     and variant, then runoff against what stays; the button names the storm. */
   @media (width < 720px), (height < 520px) {
     justify-self: stretch;
+    display: grid;
+    grid-template:
+      'play mode' auto
+      'stats stats' auto / minmax(0, 1fr) auto;
+    gap: 8px;
     width: auto;
     padding: 10px 12px;
 
-    .rain-where,
-    .rain-caption,
-    .fine {
-      display: none;
+    header {
+      display: contents;
+    }
+
+    h2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .segmented {
+      grid-area: mode;
+      align-self: center;
+    }
+
+    .rain-actions {
+      grid-area: play;
+
+      button {
+        min-height: 40px;
+        padding-inline: 12px;
+        font-size: var(--text-sm);
+      }
     }
 
     .rain-stats {
-      gap: 6px;
-      margin: 8px 0;
+      grid-area: stats;
+      grid-template-columns: 1fr 1fr;
+      margin: 0;
 
       dt {
         font-size: 0.68rem;
-        line-height: 1.2;
       }
 
       dd {
@@ -245,8 +288,11 @@
       }
     }
 
-    .rain-actions button {
-      min-height: 40px;
+    .rain-fallen,
+    .rain-clear,
+    .rain-caption,
+    .fine {
+      display: none;
     }
   }
 }
@@ -352,6 +398,13 @@
 .maplibregl-ctrl-group {
   border-radius: 12px !important;
   box-shadow: var(--shadow) !important;
+}
+
+/* Phones zoom and rotate with fingers; the buttons would only crowd the short map strip. */
+@media (width < 720px), (height < 520px) {
+  .maplibregl-ctrl-group:has(> .maplibregl-ctrl-zoom-in) {
+    display: none;
+  }
 }
 
 .view3d {

@@ -106,9 +106,7 @@ export function RainControl({ map, terrain, areaHa, onRainingChange }: Props) {
   return (
     <section className={`glass rain-control phase-${phase}`} aria-labelledby={`${name}-title`}>
       <header>
-        <h2 id={`${name}-title`}>
-          Ulewa {rain} mm<span className="rain-where"> na Twojej działce</span>
-        </h2>
+        <h2 id={`${name}-title`}>Ulewa {rain} mm na Twojej działce</h2>
         <fieldset className="segmented small">
           <legend className="visually-hidden">Wariant</legend>
           {(['today', 'plan'] as const).map((m) => (
@@ -126,7 +124,7 @@ export function RainControl({ map, terrain, areaHa, onRainingChange }: Props) {
       </header>
 
       <dl className="rain-stats" aria-live="off">
-        <div>
+        <div className="rain-fallen">
           <dt>Spada deszczu</dt>
           <dd>{fmt.m3(fallen * rainT)}</dd>
         </div>
@@ -164,7 +162,7 @@ export function RainControl({ map, terrain, areaHa, onRainingChange }: Props) {
           </button>
         )}
         {phase === 'done' && (
-          <button type="button" className="quiet" onClick={stop}>
+          <button type="button" className="quiet rain-clear" onClick={stop}>
             Wyczyść
           </button>
         )}
